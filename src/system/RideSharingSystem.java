@@ -491,7 +491,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         while (pointer != null) {
             IRide ride = pointer.getData();
             tree1.insert(ride.getRideId(), ride);
-            pointer.getNext();
+            pointer = pointer.getNext();
         }
     }
 

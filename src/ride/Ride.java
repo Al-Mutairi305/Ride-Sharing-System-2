@@ -65,7 +65,7 @@ public abstract class Ride implements IRide {
     @Override
     public String toString() {
         return String.format("Ride ID: %s, Driver: %s, Pickup Location: %s, Dropoff Location: %s, Pickup Time: %s, Dropoff Time: %s"
-                , rideID, driver.getName(), pickupLocation, dropoffLocation, timeSlot.getStart(), timeSlot.getEnd());
+                , rideID, driver.getName(), pickupLocation, dropoffLocation, timeSlot.getStart().format(), timeSlot.getEnd().format());
     }
 
     // Compares rides by ride ID (negative, zero, or positive).
