@@ -465,6 +465,12 @@ public class RideSharingSystem implements IRideSharingSystem {
         return resultTree.inOrder();
     }
 
+    public LinkedList<IRider> getSharedRideParticipants(int rideId) {
+        if (!ridesById.findKey(rideId) || !(ridesById.retrieve() instanceof SharedRide)) // Return an empty list if ride not found OR the ride found is not a shared ride.
+            return new LinkedList<IRider>();
+        return ((SharedRide)ridesById.retrieve()).getParticipants();     // getParticipants will return a list of riders sorted by ID.
+    }
+
     public LinkedList<IRide> getAllRidesAlphabetically() {
         return ridesById.inOrder();
     }
@@ -483,19 +489,100 @@ public class RideSharingSystem implements IRideSharingSystem {
         return resultTree.inOrder();                                                           // Sorted by ride id.
     }
 
-    // Private helper method exclusive to searchRidesByPickupTimeRange that inserts all rides of tree2 into tree1.
-    private void insertAll(IBST<Integer , IRide> tree1, IBST<Integer, IRide> tree2) {
-        LinkedList<IRide> elementsOfTree2 = tree2.inOrder();
-        Node<IRide> pointer = elementsOfTree2.getHead();
-        
+    public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
+        if (!driversByVehicleType.findKey(vehicleType))
+            return new LinkedList<IDriver>();
+        LinkedList<IDriver> availableDrivers = new LinkedList<IDriver>();
+        LinkedList<IDriver> drivers = driversByVehicleType.retrieve().inOrder();
+        Node<IDriver> pointer = drivers.getHead();
+
         while (pointer != null) {
-            IRide ride = pointer.getData();
-            tree1.insert(ride.getRideId(), ride);
+            IDriver driver = pointer.getData();
+            if (!driver.getSchedule().findKey(timeSlot))                            // Check if driver is available.
+                availableDrivers.insertAtBack(driver);
             pointer = pointer.getNext();
+        }
+
+        return availableDrivers;
+    }
+
+    // ------------------------------------------------------- tree statistics
+
+    public int nbKeyCompRiderById(int riderId) {
+        return ridersById.nbKeyComp(riderId);
+    }
+
+    public int indexSize(IndexName index) {
+        switch (index) {
+
+            default:
+                return -1;
+            
+            case IndexName.RIDERS_BY_ID:
+                return ridersById.size();
+            
+            case IndexName.RIDERS_BY_NAME:
+                return ridersByName.size();
+
+            case IndexName.RIDERS_BY_HOME_CITY:
+                return ridersByHomeCity.size();
+
+            case IndexName.DRIVERS_BY_ID:
+                return driversById.size();
+
+            case IndexName.DRIVERS_BY_PLATE:
+                return driversByPlate.size();
+
+            case IndexName.DRIVERS_BY_VEHICLE_TYPE:
+                return driversByVehicleType.size();
+            
+            case IndexName.RIDES_BY_ID:
+                return ridesById.size();
+            
+            case IndexName.RIDES_BY_PICKUP_LOCATION:
+                return ridesByPickupLocation.size();
+
+            case IndexName.RIDES_BY_PICKUP_TIME:
+                return ridesByPickupTime.size(); 
         }
     }
 
-    LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType);
+    public int indexHeight(IndexName index) {
+         switch (index) {
+
+            default:
+                return -1;
+            
+            case IndexName.RIDERS_BY_ID:
+                return ridersById.height();
+            
+            case IndexName.RIDERS_BY_NAME:
+                return ridersByName.height();
+
+            case IndexName.RIDERS_BY_HOME_CITY:
+                return ridersByHomeCity.height();
+
+            case IndexName.DRIVERS_BY_ID:
+                return driversById.height();
+
+            case IndexName.DRIVERS_BY_PLATE:
+                return driversByPlate.height();
+
+            case IndexName.DRIVERS_BY_VEHICLE_TYPE:
+                return driversByVehicleType.height();
+            
+            case IndexName.RIDES_BY_ID:
+                return ridesById.height();
+            
+            case IndexName.RIDES_BY_PICKUP_LOCATION:
+                return ridesByPickupLocation.height();
+
+            case IndexName.RIDES_BY_PICKUP_TIME:
+                return ridesByPickupTime.height();
+        }
+    }
+
+     // ------------------------------------------------------- private helper methods
 
     // Takes string which contains all date time data ("MM/DD/YYYY HH:MM") in CSV file and puts each part into an integer array
     private int[] dateTimeRetrieve(String dateTime) {
@@ -535,6 +622,18 @@ public class RideSharingSystem implements IRideSharingSystem {
         
         return rideList.getTail().getData().getRideId()+1;            // Max id + 1;
 
+    }
+
+    // Private helper method exclusive to searchRidesByPickupTimeRange that inserts all rides of tree2 into tree1.
+    private void insertAll(IBST<Integer , IRide> tree1, IBST<Integer, IRide> tree2) {
+        LinkedList<IRide> elementsOfTree2 = tree2.inOrder();
+        Node<IRide> pointer = elementsOfTree2.getHead();
+        
+        while (pointer != null) {
+            IRide ride = pointer.getData();
+            tree1.insert(ride.getRideId(), ride);
+            pointer = pointer.getNext();
+        }
     }
 
 }

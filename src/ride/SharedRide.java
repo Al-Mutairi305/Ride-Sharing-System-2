@@ -39,7 +39,7 @@ public class SharedRide extends Ride implements ISharedRide {
     public String toString() {
         String sharedRide = "Ride Type: Shared" + "\nRide ID: " + rideID + "\nDriver: " + driver.getName()
                 + "\nPickup Location: " + pickupLocation + "\nDropoff Location: " + dropoffLocation;
-        sharedRide += "\nPickup Time: " + timeSlot.getStart() + "\nDropoff Time: " + timeSlot.getEnd();
+        sharedRide += "\nPickup Time: " + timeSlot.getStart().format() + "\nDropoff Time: " + timeSlot.getEnd().format();
 
         sharedRide += "\nRider(s): ";
         if (participants.size() == 0) {

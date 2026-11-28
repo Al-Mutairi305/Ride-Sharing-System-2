@@ -23,6 +23,6 @@ public class PrivateRide extends Ride implements IPrivateRide{
     public String toString() {
         return "Ride Type: Private" + "\nRide ID: " + rideID + "\nDriver: " + driver.getName()
                 + "\nPickup Location: " + pickupLocation + "\nDropoff Location: " + dropoffLocation
-        + "\nPickup Time: " + timeSlot.getStart() + "\nDropoff Time: " + timeSlot.getEnd()+ "\nRider: "+rider.getName();
+        + "\nPickup Time: " + timeSlot.getStart().format() + "\nDropoff Time: " + timeSlot.getEnd().format()+ "\nRider: "+rider.getName();
     }
 }
