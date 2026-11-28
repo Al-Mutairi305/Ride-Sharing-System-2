@@ -459,8 +459,32 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
-        return ridesByPickupTime.rangeSearch(from, to)
+        LinkedList<IBST<Integer, IRide>> list = ridesByPickupTime.rangeSearch(from, to);        // Sorted by pickup location.
+        Node<IBST<Integer, IRide>> pointer = list.getHead();
+        IBST<Integer, IRide> resultTree = new BST<Integer, IRide>();
+        IBST<Integer, IRide> temp;
+
+        while (pointer != null) {
+            temp = pointer.getData();
+            insertAll(resultTree, temp);
+            pointer = pointer.getNext();
+        }
+        return resultTree.inOrder();                                                           // Sorted by ride id.
     }
+
+    // Private helper method exclusive to searchRidesByPickupTimeRange that inserts all rides of tree2 into tree1.
+    private void insertAll(IBST<Integer , IRide> tree1, IBST<Integer, IRide> tree2) {
+        LinkedList<IRide> elementsOfTree2 = tree2.inOrder();
+        Node<IRide> pointer = elementsOfTree2.getHead();
+        
+        while (pointer != null) {
+            IRide ride = pointer.getData();
+            tree1.insert(ride.getRideId(), ride);
+            pointer.getNext();
+        }
+    }
+
+    LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType);
 
     // Takes string which contains all date time data ("MM/DD/YYYY HH:MM") in CSV file and puts each part into an integer array
     private int[] dateTimeRetrieve(String dateTime) {
