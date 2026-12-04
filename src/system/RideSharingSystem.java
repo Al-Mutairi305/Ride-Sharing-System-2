@@ -648,18 +648,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.getTail().getData().getRideId()+1;            // Max id + 1;
 
     }
-
-    // Private helper method exclusive to searchRidesByPickupTimeRange that inserts all rides of tree2 into tree1.
-    private void insertAll(IBST<Integer , IRide> tree1, IBST<Integer, IRide> tree2) {
-        LinkedList<IRide> elementsOfTree2 = tree2.inOrder();
-        Node<IRide> pointer = elementsOfTree2.getHead();
-        
-        while (pointer != null) {
-            IRide ride = pointer.getData();
-            tree1.insert(ride.getRideId(), ride);
-            pointer = pointer.getNext();
-        }
-    }
+    
     // Private helper method that adds all contents of list2 into list1.
     private <T> void appendAll(LinkedList<T> list1, LinkedList<T> list2) {
         Node<T> pointer = list2.getHead();

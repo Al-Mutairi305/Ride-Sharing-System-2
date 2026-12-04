@@ -23,7 +23,7 @@ public class Main {
             scanner.nextLine();
 
             if (year < 0) {
-                System.out.println("\nFail to add ride; Year cannot be negative.");
+                System.out.println("\nFail; Year cannot be negative.");
                 return null;
             }
 
@@ -32,7 +32,7 @@ public class Main {
             scanner.nextLine();
 
             if (month < 1 || month > 12) {
-                System.out.println("\nFail to add ride; Month must be between 1-12");
+                System.out.println("\nFail; Month must be between 1-12");
                 return null;
             }
 
@@ -50,7 +50,7 @@ public class Main {
             scanner.nextLine();
 
             if (hour < 0 || hour > 23) {
-                System.out.println("\nFail to add ride; Hour must be between 0-23");
+                System.out.println("\nFail; Hour must be between 0-23");
                 return null;
             }
 
@@ -59,7 +59,7 @@ public class Main {
             scanner.nextLine();
 
             if (minute < 0 || minute > 59) {
-                System.out.println("\nFail to add ride; Minute must be between 0-59");
+                System.out.println("\nFail; Minute must be between 0-59");
                 return null;
             }
             
@@ -68,7 +68,7 @@ public class Main {
 
         } catch (InputMismatchException e) {
             scanner.nextLine();
-            System.out.println("\nFail to add ride; Input must be an integer.");
+            System.out.println("\nFail; Input must be an integer.");
             return null;
         }
     }
@@ -138,16 +138,32 @@ public class Main {
         }
     }
 
+    // Private method that returns the logarithm of a number n to the base 2 cieled.
+    private static double logBaseTwoCeiled(int n) {
+        double result = (Math.log(n)/Math.log(2));                       // Loga (b) = ln(b)/ln(a)
+        return Math.ceil(result);
+    }
+
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+       /*  IBST<Integer, Character> test = new BST<Integer,Character>();
+        test.insert(345, 'K');
+        test.insert(5, 'H');
+        test.insert(800, 'A');
+        test.insert(1000, 'L');
+        test.insert(750, 'E');
+        test.insert(200, 'D');
+        test.insert(1111, 'Z');
+        System.out.println(test.removeKey(200));
+        printList(test.inOrder());
+       */ Scanner scanner = new Scanner(System.in);
         IRideSharingSystem rideSharingSystem = new RideSharingSystem();
         System.out.println("Starting the Ride Sharing System...");
-        System.out.println("Loading 30 drivers...");
-        rideSharingSystem.loadDriversFromCSV("src\\CSV Files\\drivers_30.csv");
-        System.out.println("Loading 100 riders...");
-        rideSharingSystem.loadRidersFromCSV("src\\CSV Files\\riders_100.csv");
-        System.out.println("Loading 40 rides...");
-        rideSharingSystem.loadRidesFromCSV("src\\CSV Files\\rides_40.csv");
+        System.out.println("Loading riders...");
+        System.out.println("Riders loaded: "+rideSharingSystem.loadRidersFromCSV("src\\CSV Files\\riders_100.csv"));
+         System.out.println("Loading drivers...");
+        System.out.println("Drivers loaded: "+ rideSharingSystem.loadDriversFromCSV("src\\CSV Files\\drivers_30.csv"));
+        System.out.println("Loading rides...");
+        System.out.println("Rides loaded: "+rideSharingSystem.loadRidesFromCSV("src\\CSV Files\\rides_40.csv"));
         System.out.println("----------------------------------------------------------------");
         System.out.println("Welcome to the Ride Sharing System!");
         System.out.println("----------------------------------------------------------------");
@@ -157,10 +173,12 @@ public class Main {
         while (isRunning) {
             System.out.println("---(Main Menu)---\n"); // Main menu.
             System.out.println(
-                    "1. List all riders.\n\n2. Search for riders by home city.\n\n3. Search for riders by name."
-                            + "\n\n4. Add a rider.\n\n5. List all drivers.\n\n6. Search for drivers by vehicle type."
-                            + "\n\n7. Add a driver.\n\n8. List all rides alphabetically by pickup location.\n\n9. Search for rides by pickup location."
-                            + "\n\n10. Search for rides by rider name.\n\n11. List the participants of a shared ride by pickup location.\n\n12. Add a ride."
+                    "1. List all riders.\n\n2. Search for a rider by ID.\n\n3. Search for riders by home city."
+                            + "\n\n4. List all rides alphabetically by pickup location.\n\n5. Show the schedule of a rider or a driver."
+                            +"\n\n6. Show the size, the height, and the smallest possible height of each of the nine indexes."
+                            +"\n\n7. Add a rider.\n\n8. List the rides whose pickup time falls in a given range."
+                            +"\n\n9. Find the available drivers of a given vehicle type for a given time slot."
+                            + "\n\n10. Add a ride.\n\n11. Cancel a ride.\n\n12. Remove a rider."
                             + "\n\n0. Exit the program.");
             System.out.println("----------------------------------------------------------------");
 
@@ -192,13 +210,41 @@ public class Main {
                     isRunning = false;
                     break;
 
-                case 1: // List all riders.
+                case 1:         // List all riders.
                     System.out.println("---(All Riders)---\n");
                     printList(rideSharingSystem.getAllRiders());
                     System.out.println("----------------------------------------------------------------");
                     break;
 
-                case 2: // Search for riders from a specific home city.
+                case 2: {       // Search for a rider by ID.
+                    
+                    int riderId = 0;
+                    System.out.print("Please enter the ID of the rider: ");
+                    try {
+                        riderId = scanner.nextInt(); // Possible input mismatch.
+                        scanner.nextLine();
+                        System.out.println();
+
+                    } catch (InputMismatchException e) {
+                        System.out.println();
+                        System.out.println("Fail to search for rider; Invalid ID, must be an integer.");
+                        scanner.nextLine();
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+                    int nbKeyComp = rideSharingSystem.nbKeyCompRiderById(riderId);
+                    IRider rider = rideSharingSystem.searchRiderById(riderId);
+                    
+                    if (rider == null) 
+                        System.out.println("Found = false, number of key comparisons = "+nbKeyComp);
+                    else
+                        System.out.println("Found = true, number of key comparisons = "+nbKeyComp);
+
+                    System.out.println("----------------------------------------------------------------");
+                    break;
+                }
+
+                case 3:         // Search for riders by home city.
                     System.out.print("Please select a home city: ");
                     String homeCity = scanner.nextLine();
                     System.out.println("----------------------------------------------------------------");
@@ -207,22 +253,180 @@ public class Main {
                     System.out.println("----------------------------------------------------------------");
                     break;
 
-                case 3: // Search for riders by name.
-                    System.out.print("Please enter a name: ");
-                    String name = scanner.nextLine();
-                    System.out.println("----------------------------------------------------------------");
-                    System.out.println("---(All Riders With The Name: " + name + ")---\n");
-                    printList(rideSharingSystem.searchRidersByName(name));
+                case 4:         // List all rides alphabetically by pickup location
+                    System.out.println("---(All Rides Alphabetically by Pickup Location)---\n");
+                    printList(rideSharingSystem.getAllRidesAlphabetically());
                     System.out.println("----------------------------------------------------------------");
                     break;
 
-                case 4: // Add rider.
+                case 5:   {     // Show the schedule of a rider or a driver.
+
+                    int choice = -1;
+                    boolean tryAgain = true;
+                    while (tryAgain) {
+                        System.out.println("1. Driver.\n2. Rider.\n0. Cancel.");
+                        System.out.println("----------------------------------------------------------------");
+                        System.out.print("Please select the type of person: ");
+
+                        try {
+                            choice = scanner.nextInt();
+                            scanner.nextLine();
+                            if (choice <= 2 && choice >= 0)
+                            tryAgain = false;
+
+                            else {
+                            System.out.println("\nInvalid Input; Input must be between 0-2");
+                            System.out.println("----------------------------------------------------------------");
+                        }
+
+                        } catch (InputMismatchException e) {
+                            scanner.nextLine();
+                            System.out.println("\nInvalid Input; Input must be an integer.");
+                            System.out.println("----------------------------------------------------------------");
+                            
+                        }
+
+
+                    }
+                    System.out.println();
+                    switch (choice) {
+                        default:
+                            break;
+
+                        case 1:
+                            int driverId = 0;
+                            System.out.print("Please enter the ID of the driver: ");
+                            try {
+                                driverId = scanner.nextInt(); // Possible input mismatch.
+                                scanner.nextLine();
+                                System.out.println("----------------------------------------------------------------");
+
+                            } catch (InputMismatchException e) {
+                                System.out.println();
+                                System.out.println("Fail to find driver; Invalid ID, must be an integer.");
+                                scanner.nextLine();
+                                System.out.println("----------------------------------------------------------------");
+                                break;
+                    
+                            }
+                            IDriver driver = rideSharingSystem.searchDriverById(driverId);
+                            if (driver == null) {
+                                System.out.println("Driver not found.");
+                                System.out.println("----------------------------------------------------------------");
+                            
+                            } else {
+                                System.out.println("---(Schedule of the driver "+driver.getName()+")---\n");
+                                printList(driver.getSchedule().inOrder());
+                                System.out.println("----------------------------------------------------------------");
+                    
+                            }
+                            break;
+                        
+                        case 2:
+                            int riderId = 0;
+                            System.out.print("Please enter the ID of the rider: ");
+                            try {
+                                riderId = scanner.nextInt(); // Possible input mismatch.
+                                scanner.nextLine();
+                                System.out.println("----------------------------------------------------------------");
+
+                            } catch (InputMismatchException e) {
+                                System.out.println();
+                                System.out.println("Fail to find rider; Invalid ID, must be an integer.");
+                                scanner.nextLine();
+                                System.out.println("----------------------------------------------------------------");
+                                break;
+                            }
+
+                            IRider rider = rideSharingSystem.searchRiderById(riderId);
+                            if (rider == null) {
+                                System.out.println("Rider not found.");
+                                System.out.println("----------------------------------------------------------------");
+                            
+                            } else {
+                                System.out.println("---(Schedule of the rider "+rider.getName()+")---\n");
+                                printList(rider.getSchedule().inOrder());
+                                System.out.println("----------------------------------------------------------------");
+                            }
+                            break;                                      // Break from inner switch.
+                    }
+                    break;                                              // Break from outer switch.
+                }
+                          
+                case 6:         // Show the size, the height, and the smallest possible height ⌈log2(n + 1)⌉ of each of the nine indexes.
+                    System.out.println("---(Riders by ID)---\n");
+                    int size1 = rideSharingSystem.indexSize(IndexName.RIDERS_BY_ID);
+                    System.out.println("Size: "+size1);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDERS_BY_ID));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size1+1));
+                    System.out.println("----------------------------------------------------------------");
+
+
+                    System.out.println("---(Riders by Name)---\n");
+                    int size2 = rideSharingSystem.indexSize(IndexName.RIDERS_BY_NAME);
+                    System.out.println("Size: "+size2);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDERS_BY_NAME));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size2+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Riders by Home City)---\n");
+                    int size3 = rideSharingSystem.indexSize(IndexName.RIDERS_BY_HOME_CITY);
+                    System.out.println("Size: "+size3);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDERS_BY_HOME_CITY));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size3+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Drivers by ID)---\n");
+                    int size4 = rideSharingSystem.indexSize(IndexName.DRIVERS_BY_ID);
+                    System.out.println("Size: "+size4);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.DRIVERS_BY_ID));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size4+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Drivers by Plate)---\n");
+                    int size5 = rideSharingSystem.indexSize(IndexName.DRIVERS_BY_PLATE);
+                    System.out.println("Size: "+size5);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.DRIVERS_BY_PLATE));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size5+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Drivers by Vehicle Type)---\n");
+                    int size6 = rideSharingSystem.indexSize(IndexName.DRIVERS_BY_VEHICLE_TYPE);
+                    System.out.println("Size: "+size6);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.DRIVERS_BY_VEHICLE_TYPE));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size6+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Rides by ID)---\n");
+                    int size7 = rideSharingSystem.indexSize(IndexName.RIDES_BY_ID);
+                    System.out.println("Size: "+size7);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDES_BY_ID));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size7+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Rides by Pickup Location)---\n");
+                    int size8 = rideSharingSystem.indexSize(IndexName.RIDES_BY_PICKUP_LOCATION);
+                    System.out.println("Size: "+size8);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDES_BY_PICKUP_LOCATION));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size8+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    System.out.println("---(Rides by Pickup Time)---\n");
+                    int size9 = rideSharingSystem.indexSize(IndexName.RIDES_BY_PICKUP_TIME);
+                    System.out.println("Size: "+size9);
+                    System.out.println("Height: "+rideSharingSystem.indexHeight(IndexName.RIDES_BY_PICKUP_TIME));
+                    System.out.println("Smallest possible height: "+logBaseTwoCeiled(size9+1));
+                    System.out.println("----------------------------------------------------------------");
+
+                    break;
+
+                case 7:    {    // Add rider.
                     System.out.print("Please enter the name of the rider: ");
                     String riderName = scanner.nextLine();
                     System.out.println();
 
                     int riderId = 0;
-                    System.out.print("Please enter ID of the rider: ");
+                    System.out.print("Please enter the ID of the rider: ");
                     try {
                         riderId = scanner.nextInt(); // Possible input mismatch.
                         scanner.nextLine();
@@ -264,116 +468,62 @@ public class Main {
                     System.out.println("Rider " + riderName + " has been added successfully!");
                     System.out.println("----------------------------------------------------------------");
                     break;
-
-                case 5: // List all drivers.
-                    System.out.println("---(All Drivers)---\n");
-                    printList(rideSharingSystem.getAllDrivers());
+                }
+                case 8:         // List the rides whose pickup time falls in a given range.
+                    System.out.println("---(From Pickup Time)---\n");
+                    IDateTime from = proccessDateInput();
                     System.out.println("----------------------------------------------------------------");
+                    System.out.println("---(To Pickup Time)---\n");
+                    IDateTime to = proccessDateInput();
+                    if (from.compareTo(to) > 0) {
+                        System.out.println("Fail; the \"from\" pickup time must be earlier than or at the \"to\" pickup time.");
+                        System.out.println("----------------------------------------------------------------");
+
+                    } else {
+                        System.out.println("---(Rides where pickup time is from "+from.format()+" and to "+to.format()+")---\n");
+                        printList(rideSharingSystem.searchRidesByPickupTimeRange(from, to));
+                        System.out.println("----------------------------------------------------------------");
+                    }
                     break;
 
-                case 6: // List all drivers with a specific vehicle type.
-                    VehicleType vehicleType = proccessVehicleTypeInput();
+                case 9:   {     // Find the available drivers of a given vehicle type for a given time slot.
+                    System.out.println("---(Start of the Time Slot)---\n");
+                    IDateTime start = proccessDateInput();
+                    if (start == null) {
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
 
+                    System.out.println("---(End of the Time Slot)---\n");
+                    IDateTime end = proccessDateInput();
+                        if (end == null) {
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+
+                    ITimeSlot timeSlot = null;
+                    try {
+                        timeSlot = new TimeSlot(start, end);
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Fail; "+e.getMessage());
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+
+                    VehicleType vehicleType = proccessVehicleTypeInput();
                     if (vehicleType == null) {
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
 
-                    System.out.println("----------------------------------------------------------------");
-                    System.out.println("---(All Drivers With The Vehicle Type: " + vehicleType + ")---\n");
-                    printList(rideSharingSystem.searchDriversByVehicleType(vehicleType));
-                    System.out.println("----------------------------------------------------------------");
-                    break;
-
-                case 7: // Add driver.
-                    System.out.print("Please enter the name of the driver: ");
-                    String driverName = scanner.nextLine();
-                    System.out.println();
-
-                    int driverId = 0;
-                    System.out.print("Please enter ID of the driver: ");
-                    try {
-                        driverId = scanner.nextInt(); // Possible input mismatch.
-                        scanner.nextLine();
-                        System.out.println();
-
-                    } catch (InputMismatchException e) {
-                        System.out.println();
-                        System.out.println("Fail to add driver " + driverName + "; Invalid ID, must be an integer.");
-                        scanner.nextLine();
-                        System.out.println("----------------------------------------------------------------");
-                        break;
-                    }
-
-                    System.out.print("Please enter the phone number of the driver: ");
-                    String driverPhoneNumber = scanner.nextLine();
-                    System.out.println();
-
-                    System.out.print("Please enter the vehicle plate of the driver: ");
-                    String driverVehiclePlate = scanner.nextLine();
-                    System.out.println();
-
-                    VehicleType driverVehicleType = proccessVehicleTypeInput();
-                    if (driverVehicleType == null) {
-                        System.out.println("----------------------------------------------------------------");
-                        break;
-                    }
-                    System.out.println();
-
-                    try {
-                        IDriver driver = new Driver(driverId, driverName, driverPhoneNumber, driverVehiclePlate,
-                                driverVehicleType);
-                        if (!rideSharingSystem.addDriver(driver)) {
-                            System.out.println("Fail to add driver " + driverName
-                                    + "; A driver with the same ID or vehicle plate already exists.");
-                            System.out.println("----------------------------------------------------------------");
-                            break;
-                        }
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Fail to add driver; " + e.getMessage());
-                        System.out.println("----------------------------------------------------------------");
-                        break;
-                    }
-
-                    System.out.println("Driver " + driverName + " has been added successfully!");
+                    System.out.println("---(Available Drivers)---\n");
+                    printList(rideSharingSystem.findAvailableDrivers(timeSlot, vehicleType));
                     System.out.println("----------------------------------------------------------------");
                     break;
+                }
 
-                case 8: // List all rides.
-                    System.out.println("---(All Rides Alphabetically by Pickup Location)---\n");
-                    printList(rideSharingSystem.getAllRidesAlphabetically());
-                    System.out.println("----------------------------------------------------------------");
-                    break;
-
-                case 9: // Search for all rides with a specific pickup location.
-                    System.out.print("Please enter the pickup location: ");
-                    String pickupLocation = scanner.nextLine();
-                    System.out.println("----------------------------------------------------------------");
-                    System.out.println("---(All Rides With The Pickup Location: " + pickupLocation + ")---\n");
-                    printList(rideSharingSystem.searchRidesByPickupLocation(pickupLocation));
-                    System.out.println("----------------------------------------------------------------");
-                    break;
-
-                case 10: // Search for all rides by rider name.
-                    System.out.print("Please enter the name of the rider: ");
-                    String searchRideName = scanner.nextLine();
-                    System.out.println("----------------------------------------------------------------");
-                    System.out.println("---(All rides with the rider name: " + searchRideName + ")---\n");
-                    printList(rideSharingSystem.searchRidesByRiderName(searchRideName));
-                    System.out.println("----------------------------------------------------------------");
-                    break;
-
-                case 11: // List all participants ofr a shared ride by pickup Location
-                    System.out.print("Please enter the pickup location: ");
-                    String sharedRidePickupLocation = scanner.nextLine();
-                    System.out.println("----------------------------------------------------------------");
-                    System.out.println("---(All Shared Ride Participants With The Pickup Location: "
-                            + sharedRidePickupLocation + ")---\n");
-                    printList(rideSharingSystem.getSharedRideParticipants(sharedRidePickupLocation));
-                    System.out.println("----------------------------------------------------------------");
-                    break;
-
-                case 12:
+                case 10:        // Add ride.
                     boolean tryAgain = true;
                     int choice = -1;
 
@@ -430,8 +580,12 @@ public class Main {
                         break;
                     }
 
-                    if (rideDropoffTime.compareTo(ridePickUpTime) < 1) {
-                        System.out.println("\nFail to add ride; Drop off time must be later than pick up time.");
+                    ITimeSlot timeSlot = null;
+                    try {
+                        timeSlot = new TimeSlot(ridePickUpTime, rideDropoffTime);
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Fail to add ride; "+e.getMessage());
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
@@ -443,7 +597,7 @@ public class Main {
                     System.out.println();
 
                     int rideDriverId = 0;
-                    System.out.print("Please enter ID of the driver: ");
+                    System.out.print("Please enter the ID of the driver: ");
                     try {
                         rideDriverId = scanner.nextInt(); // Possible input mismatch.
                         scanner.nextLine();
@@ -487,13 +641,13 @@ public class Main {
                             break;
                         }
 
-                        boolean privateRideResult = rideSharingSystem.schedulePrivateRide(ridePickupLocation, ridePickUpTime, rideDropoffTime, rideDropOffLocation, privateRiderId, rideDriverId);
+                        int privateRideResult = rideSharingSystem.schedulePrivateRide(ridePickupLocation, rideDropOffLocation, timeSlot, privateRiderId, rideDriverId);
                         
-                        if (privateRideResult == false)  
-                            System.out.println("Fail to add ride; Ride time is conflicting with existing ride list.");
+                        if (privateRideResult == -1)  
+                            System.out.println("Fail to add ride; Ride time is conflicting with schedules of some people associated with it.");
 
                         else
-                            System.out.println("Ride has been added successfully!");
+                            System.out.println("Ride has been added successfully! And its ID is: "+privateRideResult);
 
                         System.out.println("----------------------------------------------------------------");
                         break;
@@ -505,9 +659,9 @@ public class Main {
                         try {
                             numberOfRiders = scanner.nextInt();
                             scanner.nextLine();
-                            int riderListSize = rideSharingSystem.getAllRiders().getSize();
-                            if (numberOfRiders < 1 || numberOfRiders > riderListSize) {
-                                System.out.println("\nFail to add ride; Number of riders must be between 1-"+riderListSize);
+                            int riderListSize = rideSharingSystem.indexSize(IndexName.RIDERS_BY_ID);
+                            if (numberOfRiders < 2 || numberOfRiders > riderListSize) {
+                                System.out.println("\nFail to add ride; Number of riders must be between 2-"+riderListSize);
                                 System.out.println("----------------------------------------------------------------");
                                 break;
                             }
@@ -521,7 +675,7 @@ public class Main {
 
                         System.out.println("----------------------------------------------------------------");
                         System.out.println("---(Rider IDs)---\n");
-                        boolean error = false;                           // To check whether to break from inner switch or not.
+                        boolean error = false;                           // To check whether to break from outer switch or not.
                         int[] riderIds = new int[numberOfRiders];
                         for (int i = 1; i <= numberOfRiders; i++) {
                             
@@ -537,7 +691,7 @@ public class Main {
                                     System.out.println("Fail to add ride; Rider with the ID "+sharedRiderId+" Does not exist.");
                                     error = true;
                                     System.out.println("----------------------------------------------------------------");
-                                    break;
+                                    break;                               // Break from inner loop.
                                 }
 
                             } catch (InputMismatchException e) {
@@ -555,18 +709,70 @@ public class Main {
                         if (error)
                             break;
 
-                        boolean sharedRideResult = rideSharingSystem.scheduleSharedRide(ridePickupLocation, ridePickUpTime, rideDropoffTime, rideDropOffLocation, riderIds, rideDriverId);
+                        int sharedRideResult = rideSharingSystem.scheduleSharedRide(ridePickupLocation, rideDropOffLocation, timeSlot, riderIds, rideDriverId);
 
-                         if (sharedRideResult == false) 
-                            System.out.println("Fail to add ride; Ride time is conflicting with existing ride list.");
+                         if (sharedRideResult == -1) 
+                            System.out.println("Fail to add ride; Ride time is conflicting with schedules of some people associated with it.");
                         else
-                            System.out.println("Ride has been added successfully!");
+                            System.out.println("Ride has been added successfully! And its ID is: "+sharedRideResult);
                         
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
 
                     break;
+
+                case 11:    {    // Cancel a ride.
+                    int rideId = 0;
+                    System.out.print("Please enter ID of the ride: ");
+                    try {
+                        rideId = scanner.nextInt(); // Possible input mismatch.
+                        scanner.nextLine();
+                        System.out.println();
+
+                    } catch (InputMismatchException e) {
+                        System.out.println();
+                        System.out.println("Fail to cancel ride; Invalid ID, must be an integer.");
+                        scanner.nextLine();
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+
+                    boolean result = rideSharingSystem.cancelRide(rideId);
+                    if (!result) 
+                        System.out.println("Fail to cancel ride; ride with the ID "+rideId+" does not exist.");
+                    else
+                        System.out.println("Ride has been canceled successfully!");
+
+                    System.out.println("----------------------------------------------------------------");
+                    break;
+                }
+                case 12:   {     // Remove a rider.
+                    int riderId = 0;
+                    System.out.print("Please enter ID of the rider: ");
+                    try {
+                        riderId = scanner.nextInt(); // Possible input mismatch.
+                        scanner.nextLine();
+                        System.out.println();
+
+                    } catch (InputMismatchException e) {
+                        System.out.println();
+                        System.out.println("Fail to remove rider; Invalid ID, must be an integer.");
+                        scanner.nextLine();
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+
+                    boolean result = rideSharingSystem.removeRider(riderId);
+                     if (!result) 
+                        System.out.println("Fail to remove rider; rider with ID "+riderId+" does not exist.");
+                    else
+                        System.out.println("Rider has been removed successfully!");
+
+                    System.out.println("----------------------------------------------------------------");
+                    break;
+
+                }
             }
         }
 
