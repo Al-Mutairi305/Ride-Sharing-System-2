@@ -107,7 +107,6 @@ public class RideSharingSystem implements IRideSharingSystem {
             }   
 
         } catch (IOException e) {
-            System.out.println(e.getMessage());
             return -1;
 
         } finally {
@@ -116,7 +115,6 @@ public class RideSharingSystem implements IRideSharingSystem {
                 bufferedReader.close();
 
             } catch (Exception e) {
-                System.out.println(e.getMessage());
                 return -1;
             }
             
@@ -169,7 +167,6 @@ public class RideSharingSystem implements IRideSharingSystem {
             }
 
         } catch (IOException e) {
-            System.out.println(e.getMessage());
             return -1;
 
         } finally {
@@ -177,7 +174,6 @@ public class RideSharingSystem implements IRideSharingSystem {
                 bufferedReader.close();
 
             } catch (Exception e) {
-                System.out.println(e.getMessage());
                 return -1;
             }
         }
@@ -489,21 +485,33 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     public LinkedList<IRide> getAllRidesAlphabetically() {
-        return ridesById.inOrder();
+        LinkedList<IBST<Integer, IRide>> innerRideTrees = ridesByPickupLocation.inOrder();      
+        Node<IBST<Integer, IRide>> innerPointer = innerRideTrees.getHead();
+        LinkedList<IRide> result = new LinkedList<IRide>();
+
+        while (innerPointer != null) {                  // Traverse each inner BST and append each ride of each inner BST to result list.
+            LinkedList<IRide> innerTreeRides = innerPointer.getData().inOrder();
+            appendAll(result, innerTreeRides);
+            innerPointer = innerPointer.getNext();
+        }
+
+        return result;
     }
 
+    // Interface says "sorted by pickup date/time, then ride ID.", so we will assume priority is pickup time
+    // and in case of duplicates (rides with same pickup time), the rides with lesser ID appears earlier.
     public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
-        LinkedList<IBST<Integer, IRide>> list = ridesByPickupTime.rangeSearch(from, to);        // Sorted by pickup location.
-        Node<IBST<Integer, IRide>> pointer = list.getHead();
-        IBST<Integer, IRide> resultTree = new BST<Integer, IRide>();
-        IBST<Integer, IRide> temp;
+        LinkedList<IBST<Integer, IRide>> innerRideTrees= ridesByPickupTime.rangeSearch(from, to);        // Sorted by pickup time.
+        Node<IBST<Integer, IRide>> innerPointer = innerRideTrees.getHead();
+        LinkedList<IRide> result = new LinkedList<IRide>();
 
-        while (pointer != null) {
-            temp = pointer.getData();
-            insertAll(resultTree, temp);
-            pointer = pointer.getNext();
+        while (innerPointer != null) {
+            LinkedList<IRide> innerTreeRides = innerPointer.getData().inOrder();                        // Sorted by ID.
+            appendAll(result, innerTreeRides);
+            innerPointer = innerPointer.getNext();
         }
-        return resultTree.inOrder();                                                           // Sorted by ride id.
+
+        return result;
     }
 
     public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
@@ -649,6 +657,15 @@ public class RideSharingSystem implements IRideSharingSystem {
         while (pointer != null) {
             IRide ride = pointer.getData();
             tree1.insert(ride.getRideId(), ride);
+            pointer = pointer.getNext();
+        }
+    }
+    // Private helper method that adds all contents of list2 into list1.
+    private <T> void appendAll(LinkedList<T> list1, LinkedList<T> list2) {
+        Node<T> pointer = list2.getHead();
+
+        while (pointer != null) {
+            list1.insertAtBack(pointer.getData());
             pointer = pointer.getNext();
         }
     }
