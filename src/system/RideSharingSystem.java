@@ -246,7 +246,24 @@ public class RideSharingSystem implements IRideSharingSystem {
             ridersByHomeCity.removeKey(rider.getHomeCity());
 
         // Cascade delete 
-        // TODO: Implement cancelRide first.
+        LinkedList<IRide> riderSchedule = rider.getSchedule().inOrder();
+        Node<IRide> pointer = riderSchedule.getHead();
+
+        while (pointer != null) {                          // Traverse every ride in the rider's schedule.
+            IRide ride = pointer.getData();
+
+            if (ride instanceof PrivateRide)               // cancelRide will make sure the ride is deleted
+                cancelRide(ride.getRideId());              // from every index and every person's schedule associated with it.
+
+            else if (ride instanceof SharedRide) {
+                ((SharedRide)ride).removeParticipantById(riderId);
+
+                if (((SharedRide)ride).isEmpty())          // Shared ride has no particpants.
+                    cancelRide(ride.getRideId());
+            } 
+            pointer = pointer.getNext();  
+        }
+        return true;
     }
 
     // --------------------------------------------------------------- drivers
@@ -305,7 +322,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         while (pointer != null) {
             IRide ride = pointer.getData();
             cancelRide(ride.getRideId());                                           // cancelRide will make sure the ride is deleted
-            pointer = pointer.getNext();                                            // from every index and every person's schedule.
+            pointer = pointer.getNext();                                            // from every index and every person's schedule associated with it.
         }   
 
         return true;
