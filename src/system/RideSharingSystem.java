@@ -135,7 +135,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                         return numberLoaded;
                     String[] row = lineRead.split(",");
                     String rideType = row[0];
-                    String pickupLocation = row[2];
+                    String pickupLocation = row[1];
                     String pickupTimeString = row[2];
                     int[] pickupTimeArray = dateTimeRetrieve(pickupTimeString);
                     IDateTime pickupTime = new DateTime(pickupTimeArray[0], pickupTimeArray[1], pickupTimeArray[2], pickupTimeArray[3], pickupTimeArray[4]);
