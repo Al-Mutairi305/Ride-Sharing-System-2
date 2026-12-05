@@ -1,4 +1,5 @@
 package system;
+import java.io.File;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -7,6 +8,7 @@ import driver.IDriver;
 import driver.VehicleType;
 import rider.IRider;
 import rider.Rider;
+
 
 public class Main {
 
@@ -145,25 +147,16 @@ public class Main {
     }
 
     public static void main(String[] args) {
-       /*  IBST<Integer, Character> test = new BST<Integer,Character>();
-        test.insert(345, 'K');
-        test.insert(5, 'H');
-        test.insert(800, 'A');
-        test.insert(1000, 'L');
-        test.insert(750, 'E');
-        test.insert(200, 'D');
-        test.insert(1111, 'Z');
-        System.out.println(test.removeKey(200));
-        printList(test.inOrder());
-       */ Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in);
+        String CSVPath = "src" + File.separator + "CSV Files" + File.separator;
         IRideSharingSystem rideSharingSystem = new RideSharingSystem();
         System.out.println("Starting the Ride Sharing System...");
         System.out.println("Loading riders...");
-        System.out.println("Riders loaded: "+rideSharingSystem.loadRidersFromCSV("src\\CSV Files\\riders_100.csv"));
+        System.out.println("Riders loaded: "+rideSharingSystem.loadRidersFromCSV(CSVPath + "riders_100.csv"));
          System.out.println("Loading drivers...");
-        System.out.println("Drivers loaded: "+ rideSharingSystem.loadDriversFromCSV("src\\CSV Files\\drivers_30.csv"));
+        System.out.println("Drivers loaded: "+ rideSharingSystem.loadDriversFromCSV(CSVPath + "drivers_30.csv"));
         System.out.println("Loading rides...");
-        System.out.println("Rides loaded: "+rideSharingSystem.loadRidesFromCSV("src\\CSV Files\\rides_40.csv"));
+        System.out.println("Rides loaded: "+rideSharingSystem.loadRidesFromCSV(CSVPath + "rides_40.csv"));
         System.out.println("----------------------------------------------------------------");
         System.out.println("Welcome to the Ride Sharing System!");
         System.out.println("----------------------------------------------------------------");
@@ -453,7 +446,7 @@ public class Main {
                     System.out.println();
 
                     try {
-                        IRider rider = new Rider(riderId, riderName, riderPhoneNumber, riderEmail, riderHomeCity);
+                        IRider rider = new Rider(riderId, riderName, riderEmail, riderPhoneNumber, riderHomeCity);
                         if (!rideSharingSystem.addRider(rider)) {
                             System.out.println("Fail to add rider " + riderName + "; A rider with the same ID already exists.");
                             System.out.println("----------------------------------------------------------------");
