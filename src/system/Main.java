@@ -733,7 +733,7 @@ public class Main {
 
                 case 11:    {    // Cancel a ride.
                     int rideId = 0;
-                    System.out.print("Please enter ID of the ride: ");
+                    System.out.print("Please enter the ID of the ride: ");
                     try {
                         rideId = scanner.nextInt(); // Possible input mismatch.
                         scanner.nextLine();
@@ -758,7 +758,7 @@ public class Main {
                 }
                 case 12:   {     // Remove a rider.
                     int riderId = 0;
-                    System.out.print("Please enter ID of the rider: ");
+                    System.out.print("Please enter the ID of the rider: ");
                     try {
                         riderId = scanner.nextInt(); // Possible input mismatch.
                         scanner.nextLine();
