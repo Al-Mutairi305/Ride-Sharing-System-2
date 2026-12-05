@@ -19,7 +19,9 @@ public class RideSharingSystem implements IRideSharingSystem {
        
         private IBST<Integer, IRide> ridesById;
         private IBST<String, IBST<Integer, IRide>> ridesByPickupLocation;
-        private IBST<IDateTime, IBST<Integer, IRide>> ridesByPickupTime;          
+        private IBST<IDateTime, IBST<Integer, IRide>> ridesByPickupTime;  
+        
+        private int nextRideId;
 
     public RideSharingSystem() {
         ridersById = new BST<Integer, IRider>();
@@ -33,6 +35,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         ridesById = new BST<Integer, IRide>();
         ridesByPickupLocation = new BST<String, IBST<Integer, IRide>>();
         ridesByPickupTime = new BST<IDateTime, IBST<Integer, IRide>>();
+
+        nextRideId = 1;
         
     }
 
@@ -335,7 +339,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (driver == null || rider == null || hasConflict(timeSlot, driver) || hasConflict(timeSlot, rider)) {
             return -1;
         }
-        int rideId = generateUniqueRideId();
+        int rideId = nextRideId;
         IRide privateRide = new PrivateRide(rideId, pickupLocation, dropoffLocation, timeSlot, rider, driver);
         // Add ride to driver and rider schedules.
         driver.getSchedule().insert(timeSlot, privateRide);
@@ -355,7 +359,10 @@ public class RideSharingSystem implements IRideSharingSystem {
             ridesByPickupTime.insert(timeSlot.getStart(), new BST<Integer, IRide>());
             ridesByPickupTime.retrieve().insert(rideId, privateRide);
         }
+
+        nextRideId++;
         return rideId;
+        
     }
 
     public int scheduleSharedRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int[] riderIds, int driverId) {
@@ -364,7 +371,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             return -1;
 
         // Create the SharedRide object and fill it with participants
-        int rideId = generateUniqueRideId();
+        int rideId = nextRideId;
         IRide sharedRide = new SharedRide(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
 
         for (int i = 0; i < riderIds.length; i++) {       
@@ -411,6 +418,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             ridesByPickupTime.retrieve().insert(rideId, sharedRide);
         }
         
+        nextRideId++;
         return rideId;
     }
 
@@ -448,7 +456,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 pointer = pointer.getNext();
             }
         }
-        return true;
+        return true;                                                // To make sure ride ids are never reused, nextRideId will not be decremented.
     }
 
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
@@ -638,17 +646,6 @@ public class RideSharingSystem implements IRideSharingSystem {
     // Conflict is detected if a person already has a scheduled ride at time slot "timeSlot".
     private boolean hasConflict(ITimeSlot timeSlot, IPerson person) {
         return person.getSchedule().findKey(timeSlot);    // If a ride at given time slot exists, returns true. Otherwise, false.
-    }
-
-    // Method that generates a unique ride id for every ride scheduled. No risk of duplicate ids since there is 1 generation per insertion.
-    private int generateUniqueRideId() {
-        if (this.ridesById.size() == 0)
-            return 1;
-
-        LinkedList<IRide> rideList = this.ridesById.inOrder();
-        
-        return rideList.getTail().getData().getRideId()+1;            // Max id + 1;
-
     }
     
     // Private helper method that adds all contents of list2 into list1.
