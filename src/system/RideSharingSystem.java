@@ -334,7 +334,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             return -1;
         }
         int rideId = generateUniqueRideId();
-        IRide privateRide = new PrivateRide(rideId, pickupLocation, dropoffLocation, driver, timeSlot, rider);
+        IRide privateRide = new PrivateRide(rideId, pickupLocation, dropoffLocation, timeSlot, rider, driver);
         // Add ride to driver and rider schedules.
         driver.getSchedule().insert(timeSlot, privateRide);
         rider.getSchedule().insert(timeSlot, privateRide);

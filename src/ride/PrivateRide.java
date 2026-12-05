@@ -6,7 +6,7 @@ import system.ITimeSlot;
 public class PrivateRide extends Ride implements IPrivateRide{
     private IRider rider;
 
-    public PrivateRide(int rideID, String pickupLocation, String dropoffLocation, IDriver driver, ITimeSlot timeSlot, IRider rider) {
+    public PrivateRide(int rideID, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider, IDriver driver) {
         super(rideID, pickupLocation, dropoffLocation, timeSlot, driver);
         this.rider = rider;
     }
