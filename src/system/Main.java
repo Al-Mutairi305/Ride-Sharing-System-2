@@ -7,7 +7,6 @@ import driver.IDriver;
 import driver.VehicleType;
 import rider.IRider;
 import rider.Rider;
-import java.io.File;
 
 public class Main {
 
@@ -157,15 +156,14 @@ public class Main {
         System.out.println(test.removeKey(200));
         printList(test.inOrder());
        */ Scanner scanner = new Scanner(System.in);
-        String CSVPath = "src" + File.separator + "CSV Files" + File.separator;
         IRideSharingSystem rideSharingSystem = new RideSharingSystem();
         System.out.println("Starting the Ride Sharing System...");
         System.out.println("Loading riders...");
-        System.out.println("Riders loaded: "+rideSharingSystem.loadRidersFromCSV(CSVPath + "riders_100.csv"));
+        System.out.println("Riders loaded: "+rideSharingSystem.loadRidersFromCSV("src\\CSV Files\\riders_100.csv"));
          System.out.println("Loading drivers...");
-        System.out.println("Drivers loaded: "+ rideSharingSystem.loadDriversFromCSV(CSVPath + "drivers_30.csv"));
+        System.out.println("Drivers loaded: "+ rideSharingSystem.loadDriversFromCSV("src\\CSV Files\\drivers_30.csv"));
         System.out.println("Loading rides...");
-        System.out.println("Rides loaded: "+rideSharingSystem.loadRidesFromCSV(CSVPath + "rides_40.csv"));
+        System.out.println("Rides loaded: "+rideSharingSystem.loadRidesFromCSV("src\\CSV Files\\rides_40.csv"));
         System.out.println("----------------------------------------------------------------");
         System.out.println("Welcome to the Ride Sharing System!");
         System.out.println("----------------------------------------------------------------");
@@ -455,7 +453,7 @@ public class Main {
                     System.out.println();
 
                     try {
-                        IRider rider = new Rider(riderId, riderName, riderEmail, riderPhoneNumber, riderHomeCity);
+                        IRider rider = new Rider(riderId, riderName, riderPhoneNumber, riderEmail, riderHomeCity);
                         if (!rideSharingSystem.addRider(rider)) {
                             System.out.println("Fail to add rider " + riderName + "; A rider with the same ID already exists.");
                             System.out.println("----------------------------------------------------------------");
@@ -474,15 +472,28 @@ public class Main {
                 case 8:         // List the rides whose pickup time falls in a given range.
                     System.out.println("---(From Pickup Time)---\n");
                     IDateTime from = proccessDateInput();
+                    if (from == null) {
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+                        
+
                     System.out.println("----------------------------------------------------------------");
                     System.out.println("---(To Pickup Time)---\n");
                     IDateTime to = proccessDateInput();
+                    if (to == null) {
+                        System.out.println("----------------------------------------------------------------");
+                        break;
+                    }
+                        
+
                     if (from.compareTo(to) > 0) {
-                        System.out.println("Fail; the \"from\" pickup time must be earlier than or at the \"to\" pickup time.");
+                        System.out.println("\nFail; the \"from\" pickup time must be earlier than or at the \"to\" pickup time.");
                         System.out.println("----------------------------------------------------------------");
 
                     } else {
-                        System.out.println("---(Rides where pickup time is from "+from.format()+" and to "+to.format()+")---\n");
+                        System.out.println("----------------------------------------------------------------");
+                        System.out.println("---(Rides where pickup time is from "+from.format()+" to "+to.format()+")---\n");
                         printList(rideSharingSystem.searchRidesByPickupTimeRange(from, to));
                         System.out.println("----------------------------------------------------------------");
                     }
@@ -496,6 +507,7 @@ public class Main {
                         break;
                     }
 
+                    System.out.println("----------------------------------------------------------------");
                     System.out.println("---(End of the Time Slot)---\n");
                     IDateTime end = proccessDateInput();
                         if (end == null) {
@@ -508,17 +520,19 @@ public class Main {
                         timeSlot = new TimeSlot(start, end);
 
                     } catch (IllegalArgumentException e) {
-                        System.out.println("Fail; "+e.getMessage());
+                        System.out.println("\nFail; "+e.getMessage());
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
 
+                    System.out.println("----------------------------------------------------------------");
                     VehicleType vehicleType = proccessVehicleTypeInput();
                     if (vehicleType == null) {
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
 
+                    System.out.println("----------------------------------------------------------------");
                     System.out.println("---(Available Drivers)---\n");
                     printList(rideSharingSystem.findAvailableDrivers(timeSlot, vehicleType));
                     System.out.println("----------------------------------------------------------------");
@@ -587,7 +601,7 @@ public class Main {
                         timeSlot = new TimeSlot(ridePickUpTime, rideDropoffTime);
 
                     } catch (IllegalArgumentException e) {
-                        System.out.println("Fail to add ride; "+e.getMessage());
+                        System.out.println("\nFail to add ride; "+e.getMessage());
                         System.out.println("----------------------------------------------------------------");
                         break;
                     }
@@ -714,7 +728,7 @@ public class Main {
                         int sharedRideResult = rideSharingSystem.scheduleSharedRide(ridePickupLocation, rideDropOffLocation, timeSlot, riderIds, rideDriverId);
 
                          if (sharedRideResult == -1) 
-                            System.out.println("Fail to add ride; Ride time is conflicting with schedules of some people associated with it.");
+                            System.out.println("Fail to add ride; Ride time is conflicting with schedules of some people associated with it or riders have duplicate IDs.");
                         else
                             System.out.println("Ride has been added successfully! And its ID is: "+sharedRideResult);
                         

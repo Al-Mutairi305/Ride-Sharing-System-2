@@ -28,11 +28,6 @@ public abstract class Ride implements IRide {
         return pickupLocation;
     }
 
-    // Sets the pickup location of the ride.
-    public void setPickupLocation(String pickupLocation) {
-        this.pickupLocation = pickupLocation;
-    }
-
     // Returns the time slot [pickup date/time, drop-off date/time).
     public ITimeSlot getTimeSlot() {
         return timeSlot;
@@ -43,19 +38,9 @@ public abstract class Ride implements IRide {
         return dropoffLocation;
     }
 
-    // Sets the drop-off location of the ride.
-    public void setDropoffLocation(String dropoffLocation) {
-        this.dropoffLocation = dropoffLocation;
-    }
-
     // Returns the driver assigned to this ride.
     public IDriver getDriver() {
         return driver;
-    }
-
-    // Sets the driver assigned to this ride.
-    public void setDriver(IDriver driver) {
-        this.driver = driver;
     }
 
     // Checks whether a rider participates in this ride.

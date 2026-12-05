@@ -55,8 +55,8 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String phoneNumber = row[3];
                     String homeCity = row[4];
                     IRider rider = new Rider(id, name, email, phoneNumber, homeCity);
-                    addRider(rider);
-                    numberLoaded++;
+                    if (addRider(rider))
+                        numberLoaded++;
 
                 } catch (Exception e) {                // Skip lines that could not be parsed or added.
                     continue;
@@ -98,8 +98,8 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String vehiclePlate = row[3];
                     VehicleType vehicleType = VehicleType.valueOf(row[4]);
                     IDriver driver = new Driver(id, name, phoneNumber, vehiclePlate, vehicleType);
-                    addDriver(driver);
-                    numberLoaded++;
+                    if (addDriver(driver))
+                        numberLoaded++;
 
                 } catch (Exception e) {
                     continue;
@@ -147,7 +147,8 @@ public class RideSharingSystem implements IRideSharingSystem {
                     int driverId = Integer.parseInt(row[5]);
                     if (rideType.equals("PRIVATE")) {
                         int riderId = Integer.parseInt(row[6]);
-                        schedulePrivateRide(pickupLocation, dropoffLocation, timeSlot, riderId, driverId);
+                        if (schedulePrivateRide(pickupLocation, dropoffLocation, timeSlot, riderId, driverId) != -1)
+                            numberLoaded++;
 
                     } else {
                         String[] riders = row[6].split(";");           // Split the 7th column which contains the riders' ids, each separated by ";", then store them in an array.
@@ -156,10 +157,11 @@ public class RideSharingSystem implements IRideSharingSystem {
                         for (int i = 0; i < riderIds.length; i++)
                             riderIds[i] = Integer.parseInt(riders[i]);
 
-                        scheduleSharedRide(pickupLocation, dropoffLocation, timeSlot, riderIds, driverId);
+                        if (scheduleSharedRide(pickupLocation, dropoffLocation, timeSlot, riderIds, driverId) != -1)
+                            numberLoaded++;
 
                     }
-                    numberLoaded++;
+                    
 
                 } catch (Exception e) {
                     continue;
@@ -543,31 +545,31 @@ public class RideSharingSystem implements IRideSharingSystem {
             default:
                 return -1;
             
-            case IndexName.RIDERS_BY_ID:
+            case RIDERS_BY_ID:
                 return ridersById.size();
             
-            case IndexName.RIDERS_BY_NAME:
+            case RIDERS_BY_NAME:
                 return ridersByName.size();
 
-            case IndexName.RIDERS_BY_HOME_CITY:
+            case RIDERS_BY_HOME_CITY:
                 return ridersByHomeCity.size();
 
-            case IndexName.DRIVERS_BY_ID:
+            case DRIVERS_BY_ID:
                 return driversById.size();
 
-            case IndexName.DRIVERS_BY_PLATE:
+            case DRIVERS_BY_PLATE:
                 return driversByPlate.size();
 
-            case IndexName.DRIVERS_BY_VEHICLE_TYPE:
+            case DRIVERS_BY_VEHICLE_TYPE:
                 return driversByVehicleType.size();
             
-            case IndexName.RIDES_BY_ID:
+            case RIDES_BY_ID:
                 return ridesById.size();
             
-            case IndexName.RIDES_BY_PICKUP_LOCATION:
+            case RIDES_BY_PICKUP_LOCATION:
                 return ridesByPickupLocation.size();
 
-            case IndexName.RIDES_BY_PICKUP_TIME:
+            case RIDES_BY_PICKUP_TIME:
                 return ridesByPickupTime.size(); 
         }
     }
@@ -578,31 +580,31 @@ public class RideSharingSystem implements IRideSharingSystem {
             default:
                 return -1;
             
-            case IndexName.RIDERS_BY_ID:
+            case RIDERS_BY_ID:
                 return ridersById.height();
             
-            case IndexName.RIDERS_BY_NAME:
+            case RIDERS_BY_NAME:
                 return ridersByName.height();
 
-            case IndexName.RIDERS_BY_HOME_CITY:
+            case RIDERS_BY_HOME_CITY:
                 return ridersByHomeCity.height();
 
-            case IndexName.DRIVERS_BY_ID:
+            case DRIVERS_BY_ID:
                 return driversById.height();
 
-            case IndexName.DRIVERS_BY_PLATE:
+            case DRIVERS_BY_PLATE:
                 return driversByPlate.height();
 
-            case IndexName.DRIVERS_BY_VEHICLE_TYPE:
+            case DRIVERS_BY_VEHICLE_TYPE:
                 return driversByVehicleType.height();
             
-            case IndexName.RIDES_BY_ID:
+            case RIDES_BY_ID:
                 return ridesById.height();
             
-            case IndexName.RIDES_BY_PICKUP_LOCATION:
+            case RIDES_BY_PICKUP_LOCATION:
                 return ridesByPickupLocation.height();
 
-            case IndexName.RIDES_BY_PICKUP_TIME:
+            case RIDES_BY_PICKUP_TIME:
                 return ridesByPickupTime.height();
         }
     }

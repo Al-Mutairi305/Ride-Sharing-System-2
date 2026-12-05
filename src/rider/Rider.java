@@ -24,10 +24,6 @@ public class Rider extends Person implements IRider {
         return homeCity;
     }
 
-    public void setHomeCity(String homeCity) {
-        this.homeCity = homeCity;
-    }
-
     public int compareTo(IRider other) {
         if (id < other.getId())
             return -1;
